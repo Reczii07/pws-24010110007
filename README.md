@@ -1,4 +1,4 @@
-# Tugas 1 & 2 Pemrograman Web Service — REST API Wilayah
+# Tugas 1, 2 & 3 Pemrograman Web Service — REST API Wilayah
 
 - **Nama:** RECZIDIONHO
 - **NIM:** 24010110007
@@ -12,16 +12,36 @@ $$\text{Nomor Provinsi} = (07 \bmod 38) + 1 = 7 + 1 = 8$$
 - **Provinsi:** Lampung
 - **Kode Wilayah Kemendagri:** 18
 
+## Autentikasi & Hak Akses (RBAC)
+
+API ini menggunakan autentikasi **JWT (JSON Web Token)** dengan tiga peran pengguna (*role*):
+
+| Role | Hak Akses |
+| :--- | :--- |
+| `admin` | Akses penuh (lihat, tambah, ubah, hapus, dan *restore* data) |
+| `operator` | Kelola data `city` (lihat, tambah, ubah, hapus). Tidak dapat mengelola `province` atau melakukan *restore* |
+| `user` | *Read-only* (hanya dapat melihat data) |
+
+> **Catatan:** Sertakan header `Authorization: Bearer <token>` pada setiap request yang membutuhkan autentikasi.
+
 ## Daftar Endpoint
+
+### Auth
+| Method | Endpoint | Keterangan |
+| :--- | :--- | :--- |
+| POST | `/api/auth/login` | Login dan mendapatkan token JWT |
+| POST | `/api/auth/logout` | Logout (menonaktifkan token) |
+| POST | `/api/auth/refresh` | Memperbarui token JWT |
+| GET | `/api/auth/me` | Melihat data pengguna yang sedang login |
 
 ### Province
 | Method | Endpoint | Keterangan |
 | :--- | :--- | :--- |
 | GET | `/api/provinces` | Daftar provinsi |
 | GET | `/api/provinces/{province}` | Detail provinsi |
-| POST | `/api/provinces` | Tambah provinsi |
-| PUT/PATCH | `/api/provinces/{province}` | Ubah provinsi |
-| DELETE | `/api/provinces/{province}` | Hapus provinsi (409 jika masih punya kota) |
+| POST | `/api/provinces` | Tambah provinsi (Admin) |
+| PUT/PATCH | `/api/provinces/{province}` | Ubah provinsi (Admin) |
+| DELETE | `/api/provinces/{province}` | Hapus provinsi (Admin, 409 jika masih punya kota) |
 
 ### City
 | Method | Endpoint | Keterangan |
@@ -29,9 +49,10 @@ $$\text{Nomor Provinsi} = (07 \bmod 38) + 1 = 7 + 1 = 8$$
 | GET | `/api/cities` | Daftar kota/kabupaten (paginasi 10, urut `code`) |
 | GET | `/api/provinces/{province}/cities` | Daftar kota/kabupaten berdasarkan provinsi |
 | GET | `/api/cities/{city}` | Detail kota/kabupaten beserta data `province` |
-| POST | `/api/cities` | Tambah kota/kabupaten |
-| PUT/PATCH | `/api/cities/{city}` | Ubah kota/kabupaten |
-| DELETE | `/api/cities/{city}` | Hapus kota/kabupaten (soft delete, 409 jika masih punya kecamatan) |
+| POST | `/api/cities` | Tambah kota/kabupaten (Admin & Operator) |
+| PUT/PATCH | `/api/cities/{city}` | Ubah kota/kabupaten (Admin & Operator) |
+| DELETE | `/api/cities/{city}` | Hapus kota/kabupaten (Admin & Operator, soft delete, 409 jika masih punya kecamatan) |
+| POST | `/api/cities/{city}/restore` | Mengembalikan kota/kabupaten yang di-soft delete (Admin) |
 
 ### District
 | Method | Endpoint | Keterangan |
