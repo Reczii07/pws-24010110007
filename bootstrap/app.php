@@ -7,6 +7,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,7 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Tamu di /api tidak di-redirect ke halaman login, langsung 401
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => $request->is('api/*') ? null : '/login'
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -31,7 +35,15 @@ return Application::configure(basePath: dirname(__DIR__))
                     default => $e->getMessage(),
                 };
 
-                return response()->json(["message" => $message], $e->getStatusCode(), $e->getHeaders());
+                return response()->json(['message' => $message], $e->getStatusCode(), $e->getHeaders());
+            }
+        });
+
+        // Token tidak ada, rusak, kedaluwarsa, atau sudah di-blacklist -> 401
+        $exceptions->dontReport(JWTException::class);
+        $exceptions->render(function (JWTException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => $e->getMessage()], 401);
             }
         });
     })->create();
