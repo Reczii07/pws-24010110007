@@ -45,4 +45,12 @@ class CityController extends Controller
         $city->delete();
         return response()->noContent();
     }
+
+    public function restore($id)
+    {
+        $city = City::onlyTrashed()->findOrFail($id);
+        $city->restore();
+
+        return new CityResource($city);
+    }
 }
