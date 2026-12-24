@@ -12,18 +12,6 @@ $$\text{Nomor Provinsi} = (07 \bmod 38) + 1 = 7 + 1 = 8$$
 - **Provinsi:** Lampung
 - **Kode Wilayah Kemendagri:** 18
 
-## Autentikasi & Hak Akses (RBAC)
-
-API ini menggunakan autentikasi **JWT (JSON Web Token)** dengan tiga peran pengguna (*role*):
-
-| Role | Hak Akses |
-| :--- | :--- |
-| `admin` | Akses penuh (lihat, tambah, ubah, hapus, dan *restore* data) |
-| `operator` | Kelola data `city` (lihat, tambah, ubah, hapus). Tidak dapat mengelola `province` atau melakukan *restore* |
-| `user` | *Read-only* (hanya dapat melihat data) |
-
-> **Catatan:** Sertakan header `Authorization: Bearer <token>` pada setiap request yang membutuhkan autentikasi.
-
 ## Daftar Endpoint
 
 ### Auth
@@ -63,3 +51,30 @@ API ini menggunakan autentikasi **JWT (JSON Web Token)** dengan tiga peran pengg
 | POST | `/api/districts` | Tambah kecamatan |
 | PUT/PATCH | `/api/districts/{district}` | Ubah kecamatan |
 | DELETE | `/api/districts/{district}` | Hapus kecamatan (soft delete) |
+
+## Tugas 3 — Autentikasi JWT, RBAC & Restore Soft Delete
+
+API ini menggunakan autentikasi **JWT (JSON Web Token)** dengan tiga peran pengguna (*role*). Sertakan header `Authorization: Bearer <token>` pada setiap request yang membutuhkan autentikasi.
+
+### Tabel Hak Akses (RBAC)
+
+| Role | Province | City (Read) | City (Create/Update/Delete) | City (Restore) | District |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `admin` | Full Akses | ✅ | ✅ | ✅ | Full Akses |
+| `operator` | Read-only | ✅ | ✅ | ❌ (`403`) | Read-only |
+| `user` | Read-only | ✅ | ❌ (`403`) | ❌ (`403`) | Read-only |
+
+### Contoh Respons `POST /api/cities/{city}/restore`
+
+**1. Berhasil (`200 OK`)** — saat data kota berstatus *soft-deleted* berhasil dipulihkan oleh Admin:
+```json
+{
+    "data": {
+        "id": 5,
+        "province_id": 1,
+        "code": "9999",
+        "name": "Kota Test Operator",
+        "created_at": "2026-12-22T15:34:34.000000Z",
+        "updated_at": "2026-12-24T11:24:37.000000Z"
+    }
+}
